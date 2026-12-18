@@ -109,6 +109,22 @@ async function api(req, res, url) {
     });
   }
 
+  if (resource === 'parcels' && !id && m === 'GET') {
+    need();
+    const list = db.parcels.filter((p) => p.senderPhone === user.phone
+      || (p.traveller && p.traveller.phone === user.phone));
+    return send(res, 200, list.map((p) => ({
+      ...publicParcel(p),
+      role: p.senderPhone === user.phone ? 'sender' : 'traveller',
+      ...(p.senderPhone === user.phone
+        ? { pickupOtp: p.pickupOtp, deliveryOtp: p.deliveryOtp }
+        : { pickupOtp: null, deliveryOtp: null }),
+      ...(p.traveller && (p.senderPhone === user.phone || p.traveller.phone === user.phone)
+        ? { travellerPhone: p.traveller.phone }
+        : {}),
+    })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
+  }
+
   if (resource === 'journeys' && !id) {
     if (m === 'GET') {
       const from = clean(url.searchParams.get('from'), 80).toLowerCase();
@@ -173,12 +189,13 @@ async function api(req, res, url) {
       if (p.status !== 'posted') throw httpError(409, 'parcel is not open for matching');
       const j = db.journeys.find((x) => x.id === b.journeyId);
       if (!j) throw httpError(404, 'journey not found');
+      if (j.travellerPhone === user.phone) throw httpError(400, 'a traveller cannot match their own parcel');
       p.status = 'matched';
       p.journeyId = j.id;
       p.traveller = { name: j.travellerName, phone: j.travellerPhone };
       p.timeline.push({ at: now(), event: `Matched with ${j.travellerName}` });
       save();
-      return send(res, 200, { ...publicParcel(p), traveller: p.traveller });
+      return send(res, 200, publicParcel(p));
     }
 
     if (action === 'pickup') {

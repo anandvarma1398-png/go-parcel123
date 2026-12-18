@@ -286,6 +286,12 @@
   .inp:focus { outline: 2px solid #fed7aa; border-color: var(--blue); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .post-grid .btn-block { margin-top: 18px; }
+  .activity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .activity-grid .search-card { min-height: 180px; }
+  .action-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .action-row .inp { width: 130px; margin-top: 0; }
+  .action-row button { padding: 10px 14px; border: 0; cursor: pointer; }
+  .empty-note { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
   .out { margin-top: 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
   .out code { background: #f7efe6; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
   .out ul { margin: 8px 0 0 18px; }
@@ -294,6 +300,7 @@
   .res span { color: var(--muted); }
   .res-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
   @media (max-width: 960px) { .post-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .activity-grid { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
 
   /* Responsive */
@@ -367,12 +374,12 @@
       <span class="logo-text"><b>GO PARCEL</b><small>CONNECTING PEOPLE</small></span>
     </a>
     <nav class="nav-links">
-      <a href="#" class="active">Home</a>
+      <a href="/" class="active">Home</a>
       <a href="#post">Send Parcel</a>
       <a href="#travel">Find Traveller</a>
       <a href="#travel">Become a Traveller</a>
-      <a href="#">My Deliveries</a>
-      <a href="#">Profile</a>
+      <a href="#deliveries" id="deliveriesLink">My Deliveries</a>
+      <a href="#" id="profileLink">Profile</a>
     </nav>
     <div class="nav-right">
       <span id="navUser" hidden></span>
@@ -392,7 +399,7 @@
       <p class="lead">GO PARCEL connects senders with travellers heading the same way — from a village in Bihar to a metro in Maharashtra. Post a parcel, match a route, hand over with an OTP.</p>
       <div class="cta-row">
         <a href="#post" class="btn btn-primary">Send a parcel <svg class="ic"><use href="#i-arrow"/></svg></a>
-        <a href="#" class="btn btn-ghost"><svg class="ic"><use href="#i-truck"/></svg>Earn as a traveller</a>
+        <a href="#post" class="btn btn-ghost"><svg class="ic"><use href="#i-truck"/></svg>Earn as a traveller</a>
       </div>
       <ul class="checks">
         <li><svg class="ic"><use href="#i-check"/></svg>Free to post</li>
@@ -568,6 +575,31 @@
   </div>
 </section>
 
+<!-- My activity -->
+<section class="section tight" id="deliveries">
+  <div class="wrap">
+    <div class="center">
+      <h2>My deliveries</h2>
+      <p class="sub">Manage your sent parcels and journeys from one place.</p>
+    </div>
+    <div class="activity-grid">
+      <div class="search-card">
+        <div class="sc-head"><h3>My parcels</h3></div>
+        <div id="myParcels" class="out">Log in to see your parcels.</div>
+      </div>
+      <div class="search-card">
+        <div class="sc-head"><h3>Match a parcel</h3></div>
+        <label class="sc-label" for="matchParcel">Your parcel ID</label>
+        <input class="inp" id="matchParcel" placeholder="p_...">
+        <label class="sc-label" for="matchJourney">Traveller journey ID</label>
+        <input class="inp" id="matchJourney" placeholder="j_...">
+        <button class="btn btn-ink btn-block" type="button" id="matchBtn">Match parcel</button>
+        <div class="out" id="matchOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Trust -->
 <section class="section">
   <div class="wrap trust-grid">
@@ -610,8 +642,8 @@
       <h2>Going somewhere? Take a parcel with you.</h2>
       <p>Publish your journey once. Senders on your route find you, and you set your own charges.</p>
       <div class="cta-row">
-        <a href="#" class="btn btn-light"><svg class="ic"><use href="#i-truck"/></svg>Publish a journey</a>
-        <a href="#" class="btn btn-outline-light">Browse travellers</a>
+        <a href="#post" class="btn btn-light"><svg class="ic"><use href="#i-truck"/></svg>Publish a journey</a>
+        <a href="#travel" class="btn btn-outline-light">Browse travellers</a>
       </div>
     </div>
   </div>
@@ -704,11 +736,17 @@
     try {
       const list = await call('/journeys?' + q);
       box.innerHTML = list.length
-        ? list.map((j) => `<div class="res"><b>${esc(j.from)} → ${esc(j.to)}</b><span>${esc(j.travellerName)} · ${esc(j.date || 'date flexible')} · ₹${esc(j.charge)}</span></div>`).join('')
+        ? list.map((j) => `<div class="res"><b>${esc(j.from)} → ${esc(j.to)}</b><span>${esc(j.travellerName)} · ${esc(j.date || 'date flexible')} · ₹${esc(j.charge)}</span><button type="button" class="btn-dark" data-journey="${esc(j.id)}">Use journey</button></div>`).join('')
         : '<p class="res-note">No travellers on this route yet. Check back soon or post your parcel.</p>';
     } catch (err) {
       box.innerHTML = `<p class="res-note">${esc(err.message)}</p>`;
     }
+  });
+  $('#results').addEventListener('click', (e) => {
+    const button = e.target.closest('[data-journey]');
+    if (!button) return;
+    $('#matchJourney').value = button.dataset.journey;
+    document.querySelector('#deliveries').scrollIntoView({ behavior: 'smooth' });
   });
 
   // Post a parcel
@@ -746,6 +784,65 @@
     } catch (err) { out.textContent = err.message; }
   });
 
+  async function refreshActivity() {
+    const box = $('#myParcels');
+    if (!me) {
+      box.innerHTML = '<p class="empty-note">Log in to see your parcels.</p>';
+      return;
+    }
+    try {
+      const list = await call('/parcels');
+      box.innerHTML = list.length ? list.map((p) => {
+        const otp = p.role === 'sender'
+          ? `<br><small>Pickup OTP: <b>${esc(p.pickupOtp)}</b> · Delivery OTP: <b>${esc(p.deliveryOtp)}</b></small>`
+          : '';
+        const actions = p.role === 'traveller'
+          ? (p.status === 'matched'
+            ? `<div class="action-row"><input class="inp" name="pickupOtp" inputmode="numeric" maxlength="6" placeholder="Pickup OTP"><button type="button" class="btn-dark" data-action="pickup" data-id="${esc(p.id)}">Confirm pickup</button></div>`
+            : p.status === 'in_transit'
+              ? `<div class="action-row"><input class="inp" name="deliveryOtp" inputmode="numeric" maxlength="6" placeholder="Delivery OTP"><button type="button" class="btn-dark" data-action="deliver" data-id="${esc(p.id)}">Confirm delivery</button></div>`
+              : '')
+          : '';
+        return `<div class="res"><b>${esc(p.id)}</b> · ${esc(p.from)} → ${esc(p.to)}<br><span>${esc(p.status.replace('_', ' '))}${p.traveller ? ' · ' + esc(p.traveller.name) : ''}</span>${otp}${actions}</div>`;
+      }).join('') : '<p class="empty-note">No parcels posted or matched yet.</p>';
+    } catch (err) {
+      box.innerHTML = `<p class="empty-note">${esc(err.message)}</p>`;
+    }
+  }
+
+  $('#matchBtn').addEventListener('click', async () => {
+    const out = $('#matchOut');
+    const parcelId = $('#matchParcel').value.trim();
+    const journeyId = $('#matchJourney').value.trim();
+    if (!parcelId || !journeyId) {
+      out.textContent = 'Enter both a parcel ID and a journey ID.';
+      return;
+    }
+    out.textContent = 'Matching…';
+    try {
+      const p = await call('/parcels/' + encodeURIComponent(parcelId) + '/match', { journeyId });
+      out.textContent = `Matched with ${p.traveller.name}.`;
+      await refreshActivity();
+    } catch (err) { out.textContent = err.message; }
+  });
+
+  $('#myParcels').addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    const row = button.closest('.action-row');
+    const otp = row.querySelector('input').value.trim();
+    if (!/^\d{6}$/.test(otp)) return (row.querySelector('input').setCustomValidity('Enter the 6-digit OTP'));
+    button.disabled = true;
+    try {
+      await call('/parcels/' + encodeURIComponent(button.dataset.id) + '/' + action, { otp });
+      await refreshActivity();
+    } catch (err) {
+      button.disabled = false;
+      alert(err.message);
+    }
+  });
+
   // Auth
   let me = null, pendingPhone = '';
   const show = (name) => {
@@ -763,6 +860,7 @@
     if (u) $('#navUser').textContent = u.name;
     document.querySelectorAll('#parcelForm [name=senderName], #journeyForm [name=name]').forEach((i) => { i.value = u ? u.name : ''; i.readOnly = !!u; });
     document.querySelectorAll('#parcelForm [name=senderPhone], #journeyForm [name=phone]').forEach((i) => { i.value = u ? u.phone : ''; i.readOnly = !!u; });
+    refreshActivity();
   }
   async function authCall(path, body) {
     $('#authOut').textContent = '…';
@@ -793,6 +891,11 @@
   $('#otpForm').addEventListener('submit', async (e) => { e.preventDefault(); afterAuth(await authCall('/auth/verify', { phone: pendingPhone, otp: e.target.otp.value.trim() }), pendingPhone); });
   $('#resend').addEventListener('click', async () => { const d = await authCall('/auth/otp', { phone: pendingPhone }); if (d) afterAuth(d, pendingPhone); });
   $('#logoutLink').addEventListener('click', async (e) => { e.preventDefault(); await call('/auth/logout', {}); setUser(null); });
+  $('#profileLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (me) document.querySelector('#deliveries').scrollIntoView({ behavior: 'smooth' });
+    else openAuth('login');
+  });
   call('/auth/me').then((d) => setUser(d.user)).catch(() => {});
 </script>
 </body>
