@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GO PARCEL — Send anything, with someone already going</title>
+<meta name="description" content="GO PARCEL connects senders with verified travellers already heading their way across India. Post a parcel, match a route, hand over with OTP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b3b3c;
+    --ink: #1f1a17;
+    --muted: #6b5b4e;
+    --line: #ecdfd0;
+    --bg: #fbf6f0;
+    --blue: #ea580c;
+    --blue-2: #c2410c;
+    --warn-bg: #fffbeb;
+    --warn-line: #fde68a;
+    --warn-text: #b45309;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Icons */
+  .ic {
+    width: 20px; height: 20px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 22px; border-radius: 12px;
+    font-size: 15px; font-weight: 600;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn .ic { width: 16px; height: 16px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(234, 88, 12, .35);
+  }
+  .btn-ghost {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .28);
+    background: rgba(255, 255, 255, .06);
+  }
+  .btn-ink { background: var(--navy); color: #fff; }
+  .btn-light { background: #fff; color: var(--navy); }
+  .btn-outline-light { color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
+  .btn-block { width: 100%; justify-content: center; margin-top: 20px; }
+  .btn-dark {
+    background: var(--navy); color: #fff;
+    padding: 10px 18px; border-radius: 10px; font-size: 14px;
+  }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-2));
+    display: grid; place-items: center; color: #fff;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, .35);
+  }
+  .logo-mark .ic { width: 20px; height: 20px; }
+  .logo-text b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .2px; color: var(--navy); }
+  .logo-text small { display: block; font-size: 9px; font-weight: 600; letter-spacing: 1.6px; color: var(--muted); }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; font-weight: 500; color: #3d3129; }
+  .nav-links a:hover { color: var(--blue-2); }
+  .nav-links a.active { color: var(--blue-2); font-weight: 600; box-shadow: inset 0 -2px 0 var(--blue); padding-bottom: 4px; }
+  .nav-right { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 600; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 72px 0 84px;
+    color: #fff;
+    background: linear-gradient(160deg, #0b3b3c 0%, #0f4d4b 60%, #145c58 100%);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .06);
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    color: #ffedd5;
+  }
+  .badge .ic { width: 14px; height: 14px; }
+  h1 {
+    font-size: clamp(42px, 6vw, 66px);
+    line-height: 1.04; letter-spacing: -1.8px; font-weight: 800;
+    margin: 26px 0 22px;
+  }
+  h1 span { color: #fdba74; }
+  .lead { font-size: 17px; color: #f3dcc8; max-width: 560px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .checks {
+    list-style: none; display: flex; flex-wrap: wrap; gap: 18px;
+    margin-top: 28px; font-size: 13.5px; color: #f3dcc8;
+  }
+  .checks li { display: flex; align-items: center; gap: 7px; }
+  .checks .ic { width: 16px; height: 16px; color: #fdba74; }
+
+  /* Search card */
+  .search-card {
+    background: #fff; color: var(--ink);
+    border-radius: 22px; padding: 26px;
+    box-shadow: 0 30px 60px rgba(31, 26, 23, .35);
+  }
+  .sc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .sc-head h3 { font-size: 17px; font-weight: 700; color: var(--navy); }
+  .live {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
+    color: var(--blue-2); background: #ffedd5;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .sc-label {
+    display: block; margin: 14px 0 7px;
+    font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--muted);
+  }
+  .field { position: relative; }
+  .field .ic {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; color: #a8998b;
+  }
+  .field input {
+    width: 100%; height: 50px;
+    padding: 0 14px 0 42px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: var(--ink);
+    font: inherit; font-size: 15px;
+  }
+  .field input::placeholder { color: #a8998b; }
+  .field input:focus { outline: 2px solid #fed7aa; border-color: var(--blue); }
+  .sc-div { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: #a8998b; }
+  .sc-div::before, .sc-div::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .sc-div span {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff;
+    display: grid; place-items: center; font-size: 12px;
+  }
+  .sc-note { text-align: center; font-size: 12px; color: #a8998b; margin-top: 12px; }
+
+  /* Stats */
+  .stats { background: #fff; border-bottom: 1px solid var(--line); }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stats-grid > div { padding: 30px 10px; text-align: center; border-right: 1px solid var(--line); }
+  .stats-grid > div:last-child { border-right: 0; }
+  .stats b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.5px; color: var(--navy); }
+  .stats span { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+  /* Sections */
+  .section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .section.tight { padding: 80px 0; }
+  .center { text-align: center; margin-bottom: 52px; }
+  h2 {
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.12; letter-spacing: -1px; font-weight: 800; color: var(--navy);
+  }
+  .sub { color: var(--muted); margin-top: 12px; font-size: 16px; }
+  .eyebrow {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 12px;
+  }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .step {
+    position: relative; overflow: hidden;
+    background: #fff; border: 1px solid var(--line); border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 12px 30px rgba(120, 60, 20, .06);
+  }
+  .step-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .step-ic {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    display: grid; place-items: center; color: #fff;
+  }
+  .step-ic .ic { width: 20px; height: 20px; }
+  .num { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -1px; color: #fdf0e4; }
+  .step h3 { font-size: 19px; color: var(--navy); margin: 22px 0 8px; }
+  .step p { font-size: 15px; color: var(--muted); }
+
+  /* Categories */
+  .row-between {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 20px; margin-bottom: 28px;
+  }
+  .link { color: var(--blue-2); font-weight: 600; font-size: 15px; }
+  .cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .cat {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 14.5px; font-weight: 600; color: var(--navy);
+  }
+  .cat .ic {
+    width: 34px; height: 34px; padding: 8px; border-radius: 10px;
+    background: #f7efe6; color: #7a6a5c;
+  }
+  .notice {
+    margin-top: 22px; padding: 16px 20px;
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 14px;
+    color: var(--warn-text); font-size: 13.5px; line-height: 1.6;
+  }
+  .notice b { color: #92400e; }
+
+  /* Trust */
+  .trust-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
+  .trust-grid .copy p { color: var(--muted); font-size: 16px; margin: 18px 0 28px; }
+  .trust-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .tc {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 26px rgba(120, 60, 20, .05);
+  }
+  .tc .ic {
+    width: 40px; height: 40px; padding: 10px; border-radius: 12px;
+    background: #ffedd5; color: var(--blue-2);
+  }
+  .tc h4 { font-size: 16px; color: var(--navy); margin: 16px 0 8px; }
+  .tc p { font-size: 14px; color: var(--muted); }
+
+  /* CTA band */
+  .cta { padding: 20px 0 96px; }
+  .cta-band {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 72px 40px; border-radius: 26px; color: #fff;
+    background: linear-gradient(135deg, #0b3b3c, #1d6b66);
+  }
+  .cta-band h2 { color: #fff; max-width: 640px; margin: 0 auto; }
+  .cta-band p { color: #f3dcc8; max-width: 560px; margin: 16px auto 0; font-size: 16px; }
+  .cta-band .cta-row { justify-content: center; }
+
+  /* Footer */
+  footer { background: #fff; border-top: 1px solid var(--line); }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 24px; padding: 34px 24px;
+    font-size: 13px; color: var(--muted);
+  }
+  .foot-links { display: flex; gap: 18px; font-weight: 600; color: var(--navy); }
+
+  /* Post, publish and track */
+  .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  .post-grid .search-card { padding: 24px; }
+  .inp {
+    width: 100%; height: 44px; margin-top: 6px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); font: inherit; font-size: 14px;
+  }
+  .inp:focus { outline: 2px solid #fed7aa; border-color: var(--blue); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .post-grid .btn-block { margin-top: 18px; }
+  .out { margin-top: 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .out code { background: #f7efe6; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
+  .out ul { margin: 8px 0 0 18px; }
+  .res { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: grid; gap: 2px; font-size: 13.5px; }
+  .res b { color: var(--navy); }
+  .res span { color: var(--muted); }
+  .res-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  @media (max-width: 960px) { .post-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .hero-grid, .trust-grid, .steps { grid-template-columns: 1fr; }
+    .cats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid > div:nth-child(2) { border-right: 0; }
+    .stats-grid > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .trust-cards { grid-template-columns: 1fr; }
+    .cta-band { padding: 56px 24px; }
+    .search-card { padding: 20px; }
+    .nav-right a:first-child { display: none; }
+  }
+
+  [hidden] { display: none !important; }
+  .modal { position: fixed; inset: 0; z-index: 100; background: rgba(11,59,60,.55); display: grid; place-items: center; padding: 18px; }
+  .modal-box { position: relative; width: 100%; max-width: 400px; background: #fff; border-radius: 20px; padding: 26px; box-shadow: 0 30px 60px rgba(31,26,23,.35); }
+  .modal-x { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 26px; color: var(--muted); cursor: pointer; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { flex: 1; padding: 10px; border: 0; border-bottom: 2px solid var(--line); background: none; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tabs button.on { color: var(--blue-2); border-color: var(--blue); }
+  .btn-link { display: block; margin: 14px auto 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--blue-2); cursor: pointer; }
+  .agree { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .agree input { margin-top: 3px; }
+  .agree a { color: var(--blue-2); font-weight: 600; }
+  #navUser { color: var(--navy); }
+  #logoutLink, #loginLink { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Icon set -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  </defs>
+</svg>
+
+<!-- Navigation -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark"><svg class="ic"><use href="#i-box"/></svg></span>
+      <span class="logo-text"><b>GO PARCEL</b><small>CONNECTING PEOPLE</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#" class="active">Home</a>
+      <a href="#post">Send Parcel</a>
+      <a href="#travel">Find Traveller</a>
+      <a href="#travel">Become a Traveller</a>
+      <a href="#">My Deliveries</a>
+      <a href="#">Profile</a>
+    </nav>
+    <div class="nav-right">
+      <span id="navUser" hidden></span>
+      <a href="#" id="loginLink" data-auth="login">Log in</a>
+      <a href="#" id="signupLink" class="btn-dark" data-auth="signup">Get started</a>
+      <a href="#" id="logoutLink" hidden>Log out</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><svg class="ic"><use href="#i-spark"/></svg>India's people-powered parcel network</span>
+      <h1>Send anything,<br><span>with someone<br>already going.</span></h1>
+      <p class="lead">GO PARCEL connects senders with travellers heading the same way — from a village in Bihar to a metro in Maharashtra. Post a parcel, match a route, hand over with an OTP.</p>
+      <div class="cta-row">
+        <a href="#post" class="btn btn-primary">Send a parcel <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a href="#" class="btn btn-ghost"><svg class="ic"><use href="#i-truck"/></svg>Earn as a traveller</a>
+      </div>
+      <ul class="checks">
+        <li><svg class="ic"><use href="#i-check"/></svg>Free to post</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>OTP handover</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>1088+ locations</li>
+      </ul>
+    </div>
+
+    <div class="search-card">
+      <div class="sc-head">
+        <h3>Find a traveller on your route</h3>
+        <span class="live">LIVE</span>
+      </div>
+
+      <label class="sc-label" for="from">From</label>
+      <div class="field">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="from" type="text" placeholder="Pickup city, town or PIN">
+      </div>
+
+      <div class="sc-div"><span>↓</span></div>
+
+      <label class="sc-label" for="to">To</label>
+      <div class="field">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="to" type="text" placeholder="Destination city, town or PIN">
+      </div>
+
+      <label class="sc-label" for="date">Travel date (optional)</label>
+      <div class="field">
+        <svg class="ic"><use href="#i-cal"/></svg>
+        <input id="date" type="date">
+      </div>
+
+      <button type="button" id="searchBtn" class="btn btn-ink btn-block"><svg class="ic"><use href="#i-pin"/></svg>Search travellers</button>
+      <p class="sc-note" id="sc-note">Searching published journeys</p>
+      <div id="results"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div><b id="s-parcels">0</b><span>Parcels posted</span></div>
+    <div><b id="s-journeys">0</b><span>Journeys published</span></div>
+    <div><b id="s-delivered">0</b><span>Parcels delivered</span></div>
+    <div><b id="s-members">0</b><span>Members</span></div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="center">
+      <h2>Three steps from doorstep to doorstep</h2>
+      <p class="sub">No courier counter, no minimum weight, no waiting for a van to fill up.</p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <div class="step-top">
+          <span class="step-ic"><svg class="ic"><use href="#i-box"/></svg></span>
+          <span class="num">01</span>
+        </div>
+        <h3>Post your parcel</h3>
+        <p>Pickup, destination, category, weight and your budget. Add a photo so the traveller knows what they are carrying.</p>
+      </article>
+      <article class="step">
+        <div class="step-top">
+          <span class="step-ic"><svg class="ic"><use href="#i-route"/></svg></span>
+          <span class="num">02</span>
+        </div>
+        <h3>Match with a traveller</h3>
+        <p>Travellers already heading your way see your parcel. They accept, or you send it to a specific journey.</p>
+      </article>
+      <article class="step">
+        <div class="step-top">
+          <span class="step-ic"><svg class="ic"><use href="#i-key"/></svg></span>
+          <span class="num">03</span>
+        </div>
+        <h3>Hand over with an OTP</h3>
+        <p>A 6-digit pickup OTP proves the right parcel changed hands. A second OTP confirms delivery.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- What travels -->
+<section class="section tight" id="travel">
+  <div class="wrap">
+    <div class="eyebrow">What travels</div>
+    <div class="row-between">
+      <h2>Everyday things, moved by real people</h2>
+      <a href="#" class="link">Post a parcel →</a>
+    </div>
+
+    <div class="cats">
+      <div class="cat"><svg class="ic"><use href="#i-file"/></svg>Documents</div>
+      <div class="cat"><svg class="ic"><use href="#i-phone"/></svg>Electronics</div>
+      <div class="cat"><svg class="ic"><use href="#i-shirt"/></svg>Clothing</div>
+      <div class="cat"><svg class="ic"><use href="#i-food"/></svg>Packaged food</div>
+      <div class="cat"><svg class="ic"><use href="#i-plus"/></svg>Medicine</div>
+      <div class="cat"><svg class="ic"><use href="#i-book"/></svg>Books &amp; stationery</div>
+      <div class="cat"><svg class="ic"><use href="#i-gift"/></svg>Gifts</div>
+      <div class="cat"><svg class="ic"><use href="#i-home"/></svg>Household items</div>
+      <div class="cat"><svg class="ic"><use href="#i-wrench"/></svg>Spare parts</div>
+      <div class="cat"><svg class="ic"><use href="#i-box"/></svg>Other</div>
+    </div>
+
+    <div class="notice">
+      <b>Not allowed:</b> cash, jewellery, firearms, narcotics, live animals, hazardous chemicals, human remains, counterfeit goods, or anything illegal under Indian law. Posting a prohibited item gets the account blocked.
+    </div>
+  </div>
+</section>
+
+<!-- Post, publish and track -->
+<section class="section" id="post">
+  <div class="wrap">
+    <div class="center">
+      <h2>Post, publish or track</h2>
+      <p class="sub">Parcels and journeys go live as soon as you submit.</p>
+    </div>
+    <div class="post-grid">
+      <form class="search-card" id="parcelForm">
+        <div class="sc-head"><h3>Post a parcel</h3></div>
+        <div class="row2">
+          <div><label class="sc-label">Your name</label><input class="inp" name="senderName" required></div>
+          <div><label class="sc-label">Phone</label><input class="inp" name="senderPhone" required></div>
+        </div>
+        <div class="row2">
+          <div><label class="sc-label">From</label><input class="inp" name="from" required></div>
+          <div><label class="sc-label">To</label><input class="inp" name="to" required></div>
+        </div>
+        <div class="row2">
+          <div><label class="sc-label">Category</label>
+            <select class="inp" name="category" required>
+              <option>Documents</option><option>Electronics</option><option>Clothing</option><option>Packaged food</option><option>Medicine</option><option>Books &amp; stationery</option><option>Gifts</option><option>Household items</option><option>Spare parts</option><option>Other</option>
+            </select></div>
+          <div><label class="sc-label">Weight (kg)</label><input class="inp" name="weightKg" type="number" step="0.1" min="0.1" required></div>
+        </div>
+        <label class="sc-label">Your budget (₹)</label>
+        <input class="inp" name="budget" type="number" min="0">
+        <button class="btn btn-ink btn-block" type="submit">Post parcel</button>
+        <div class="out" id="parcelOut"></div>
+      </form>
+
+      <form class="search-card" id="journeyForm">
+        <div class="sc-head"><h3>Publish a journey</h3></div>
+        <div class="row2">
+          <div><label class="sc-label">Your name</label><input class="inp" name="name" required></div>
+          <div><label class="sc-label">Phone</label><input class="inp" name="phone" required></div>
+        </div>
+        <div class="row2">
+          <div><label class="sc-label">From</label><input class="inp" name="from" required></div>
+          <div><label class="sc-label">To</label><input class="inp" name="to" required></div>
+        </div>
+        <div class="row2">
+          <div><label class="sc-label">Travel date</label><input class="inp" name="date" type="date"></div>
+          <div><label class="sc-label">Your charge (₹)</label><input class="inp" name="charge" type="number" min="0"></div>
+        </div>
+        <button class="btn btn-ink btn-block" type="submit">Publish journey</button>
+        <div class="out" id="journeyOut"></div>
+      </form>
+
+      <div class="search-card">
+        <div class="sc-head"><h3>Track a parcel</h3></div>
+        <label class="sc-label" for="trackId">Tracking ID</label>
+        <input class="inp" id="trackId" placeholder="p_...">
+        <button class="btn btn-ink btn-block" type="button" id="trackBtn">Track</button>
+        <div class="out" id="trackOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust -->
+<section class="section">
+  <div class="wrap trust-grid">
+    <div class="copy">
+      <div class="eyebrow">Why people trust it</div>
+      <h2>A handover you can actually verify</h2>
+      <p>The whole point of GO PARCEL is that a stranger carries your parcel and you still know exactly when it changed hands. Two OTPs, one timeline, both sides watching.</p>
+      <a href="#" class="btn btn-ink" data-auth="signup">Create a free account <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+
+    <div class="trust-cards">
+      <div class="tc">
+        <svg class="ic"><use href="#i-shield"/></svg>
+        <h4>OTP-verified handover</h4>
+        <p>Two separate 6-digit codes, one for pickup and one for delivery. Generated on the server and shown only to the sender.</p>
+      </div>
+      <div class="tc">
+        <svg class="ic"><use href="#i-chat"/></svg>
+        <h4>Contact after acceptance</h4>
+        <p>Phone, WhatsApp and in-app chat unlock only once a traveller accepts. No numbers floating around before that.</p>
+      </div>
+      <div class="tc">
+        <svg class="ic"><use href="#i-users"/></svg>
+        <h4>Verified traveller badges</h4>
+        <p>Admins can mark trusted members. Blocked accounts cannot post parcels or journeys at all.</p>
+      </div>
+      <div class="tc">
+        <svg class="ic"><use href="#i-star"/></svg>
+        <h4>Built for every PIN code</h4>
+        <p>Villages, towns, cities and metros. Search by name, district or PIN code across all of India.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Traveller CTA -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Going somewhere? Take a parcel with you.</h2>
+      <p>Publish your journey once. Senders on your route find you, and you set your own charges.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-light"><svg class="ic"><use href="#i-truck"/></svg>Publish a journey</a>
+        <a href="#" class="btn btn-outline-light">Browse travellers</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap foot">
+    <a href="#" class="logo">
+      <span class="logo-mark"><svg class="ic"><use href="#i-box"/></svg></span>
+      <span class="logo-text"><b>GO PARCEL</b><small>CONNECTING PEOPLE</small></span>
+    </a>
+    <p>Connecting People. Delivering Parcels. · Built for villages, towns, cities and metros across India.</p>
+    <div class="foot-links">
+      <a href="#how">Send</a>
+      <a href="#travel">Find</a>
+      <a href="#travel">Travel</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- Login / signup / OTP -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-box">
+    <button type="button" class="modal-x" id="authClose" aria-label="Close">&times;</button>
+    <div class="tabs"><button type="button" data-tab="login" class="on">Log in</button><button type="button" data-tab="signup">Sign up</button></div>
+
+    <form id="loginForm">
+      <label class="sc-label">Phone</label><input class="inp" name="phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required>
+      <label class="sc-label">Password</label><input class="inp" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-ink btn-block" type="submit">Log in</button>
+      <button class="btn-link" type="button" id="otpLogin">Log in with an OTP instead</button>
+    </form>
+
+    <form id="signupForm" hidden>
+      <label class="sc-label">Your name</label><input class="inp" name="name" autocomplete="name" required>
+      <label class="sc-label">Phone</label><input class="inp" name="phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required>
+      <label class="sc-label">Password (8+ characters)</label><input class="inp" name="password" type="password" minlength="8" autocomplete="new-password" required>
+      <label class="agree"><input type="checkbox" name="acceptTerms" required><span>I am 18 or older and agree to the <a href="/terms.html" target="_blank">Terms &amp; Conditions</a> and Privacy policy.</span></label>
+      <button class="btn btn-ink btn-block" type="submit">Create account</button>
+    </form>
+
+    <form id="otpForm" hidden>
+      <p class="out" id="otpMsg"></p>
+      <input class="inp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" required>
+      <button class="btn btn-ink btn-block" type="submit">Verify and continue</button>
+      <button class="btn-link" type="button" id="resend">Send the code again</button>
+    </form>
+    <p class="out" id="authOut"></p>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const call = async (path, body) => {
+    let r;
+    try {
+      r = await fetch('/api' + path, body
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : {});
+    } catch {
+      throw new Error('Cannot reach the server. Start it with "node server.js" and open http://localhost:3000 (do not open the HTML file directly).');
+    }
+    const text = await r.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; }
+    catch { throw new Error(r.ok ? 'The server sent a reply the page could not read.' : `The server returned an error (${r.status}). Make sure the site is opened through "node server.js".`); }
+    if (r.status === 401 && !path.startsWith('/auth/')) openAuth('login');
+    if (!r.ok) throw new Error(data.error || 'Something went wrong');
+    return data;
+  };
+  const fields = (form) => Object.fromEntries(new FormData(form));
+
+  // Live counters
+  call('/stats').then((s) => {
+    $('#s-parcels').textContent = s.parcelsPosted;
+    $('#s-journeys').textContent = s.journeysPublished;
+    $('#s-delivered').textContent = s.parcelsDelivered;
+    $('#s-members').textContent = s.members;
+    $('#sc-note').textContent = `Searching ${s.journeysPublished} published journeys`;
+  }).catch(() => {});
+
+  // Find travellers
+  $('#searchBtn').addEventListener('click', async () => {
+    const q = new URLSearchParams({ from: $('#from').value, to: $('#to').value, date: $('#date').value });
+    const box = $('#results');
+    try {
+      const list = await call('/journeys?' + q);
+      box.innerHTML = list.length
+        ? list.map((j) => `<div class="res"><b>${esc(j.from)} → ${esc(j.to)}</b><span>${esc(j.travellerName)} · ${esc(j.date || 'date flexible')} · ₹${esc(j.charge)}</span></div>`).join('')
+        : '<p class="res-note">No travellers on this route yet. Check back soon or post your parcel.</p>';
+    } catch (err) {
+      box.innerHTML = `<p class="res-note">${esc(err.message)}</p>`;
+    }
+  });
+
+  // Post a parcel
+  $('#parcelForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = $('#parcelOut');
+    out.textContent = 'Posting…';
+    try {
+      const p = await call('/parcels', fields(e.target));
+      out.innerHTML = `<b>Posted.</b> Tracking ID: <code>${esc(p.id)}</code><br>Pickup OTP: <b>${esc(p.pickupOtp)}</b> · Delivery OTP: <b>${esc(p.deliveryOtp)}</b><br>${esc(p.note)}`;
+      e.target.reset(); setUser(me);
+    } catch (err) { out.textContent = err.message; }
+  });
+
+  // Publish a journey
+  $('#journeyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = $('#journeyOut');
+    out.textContent = 'Publishing…';
+    try {
+      const j = await call('/journeys', fields(e.target));
+      out.innerHTML = `<b>Published.</b> ${esc(j.from)} → ${esc(j.to)}${j.date ? ' on ' + esc(j.date) : ''}. Senders on this route can now find you.`;
+      e.target.reset(); setUser(me);
+    } catch (err) { out.textContent = err.message; }
+  });
+
+  // Track a parcel
+  $('#trackBtn').addEventListener('click', async () => {
+    const out = $('#trackOut');
+    try {
+      const p = await call('/track/' + encodeURIComponent($('#trackId').value.trim()));
+      out.innerHTML = `<b>${esc(p.from)} → ${esc(p.to)}</b> · ${esc(p.status.replace('_', ' '))}`
+        + (p.traveller ? ` · Traveller: ${esc(p.traveller.name)}` : '')
+        + `<ul>${p.timeline.map((t) => `<li>${esc(t.event)}</li>`).join('')}</ul>`;
+    } catch (err) { out.textContent = err.message; }
+  });
+
+  // Auth
+  let me = null, pendingPhone = '';
+  const show = (name) => {
+    ['login', 'signup', 'otp'].forEach((k) => { $('#' + k + 'Form').hidden = k !== name; });
+    document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    $('.tabs').hidden = name === 'otp';
+    $('#authOut').textContent = '';
+  };
+  const openAuth = (tab = 'login') => { $('#authModal').hidden = false; show(tab); };
+  const closeAuth = () => { $('#authModal').hidden = true; };
+  function setUser(u) {
+    me = u;
+    $('#loginLink').hidden = $('#signupLink').hidden = !!u;
+    $('#logoutLink').hidden = $('#navUser').hidden = !u;
+    if (u) $('#navUser').textContent = u.name;
+    document.querySelectorAll('#parcelForm [name=senderName], #journeyForm [name=name]').forEach((i) => { i.value = u ? u.name : ''; i.readOnly = !!u; });
+    document.querySelectorAll('#parcelForm [name=senderPhone], #journeyForm [name=phone]').forEach((i) => { i.value = u ? u.phone : ''; i.readOnly = !!u; });
+  }
+  async function authCall(path, body) {
+    $('#authOut').textContent = '…';
+    try { const d = await call(path, body); $('#authOut').textContent = ''; return d; }
+    catch (err) { $('#authOut').textContent = err.message; return null; }
+  }
+  function afterAuth(d, phone) {
+    if (!d) return;
+    if (d.user) { setUser(d.user); closeAuth(); return; }
+    pendingPhone = phone; show('otp');
+    $('#otpMsg').textContent = `We sent a 6-digit code to ${phone}.` + (d.devOtp ? ` Dev mode, your code is ${d.devOtp}.` : '');
+  }
+  document.querySelectorAll('[data-auth]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openAuth(a.dataset.auth); }));
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+  $('#authClose').addEventListener('click', closeAuth);
+  $('#authModal').addEventListener('click', (e) => { if (e.target.id === 'authModal') closeAuth(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuth(); });
+  $('#loginForm').addEventListener('submit', async (e) => { e.preventDefault(); const f = fields(e.target); afterAuth(await authCall('/auth/login', f), f.phone); });
+  $('#otpLogin').addEventListener('click', async () => {
+    const phone = $('#loginForm [name=phone]').value;
+    if (!phone) return ($('#authOut').textContent = 'Enter your phone number first.');
+    afterAuth(await authCall('/auth/otp', { phone }), phone);
+  });
+  $('#signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = fields(e.target);
+    afterAuth(await authCall('/auth/signup', { ...f, acceptTerms: e.target.acceptTerms.checked }), f.phone);
+  });
+  $('#otpForm').addEventListener('submit', async (e) => { e.preventDefault(); afterAuth(await authCall('/auth/verify', { phone: pendingPhone, otp: e.target.otp.value.trim() }), pendingPhone); });
+  $('#resend').addEventListener('click', async () => { const d = await authCall('/auth/otp', { phone: pendingPhone }); if (d) afterAuth(d, pendingPhone); });
+  $('#logoutLink').addEventListener('click', async (e) => { e.preventDefault(); await call('/auth/logout', {}); setUser(null); });
+  call('/auth/me').then((d) => setUser(d.user)).catch(() => {});
+</script>
+</body>
+</html>
